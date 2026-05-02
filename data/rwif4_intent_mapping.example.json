@@ -1,0 +1,20 @@
+[
+  {
+    "id": "intent.light_on_kitchen",
+    "action": "light.turn_on",
+    "utterances": ["turn on kitchen lights"],
+    "slots": {
+      "area": "kitchen"
+    },
+    "source_token_id": 1001
+  },
+  {
+    "id": "intent.lock_front_door",
+    "action": "lock.lock",
+    "utterances": ["lock front door"],
+    "slots": {
+      "entity_id": "lock.front_door"
+    },
+    "source_token_id": 1002
+  }
+]

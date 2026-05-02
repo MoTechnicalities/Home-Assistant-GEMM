@@ -1,0 +1,17 @@
+services:
+  ha-brain:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ha-brain
+    ports:
+      - "8090:8090"
+    environment:
+      FEATURE_DIM: "4096"
+      ABSTAIN_MARGIN: "0.08"
+      ABSTAIN_SCORE: "0.25"
+      INTENT_PATH: "/app/data/intents.json"
+    volumes:
+      - ./data:/app/data
+      - ../prototypes:/app/prototypes:ro
+    restart: unless-stopped

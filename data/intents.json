@@ -1,0 +1,67 @@
+[
+  {
+    "id": "intent.light_on_kitchen",
+    "action": "light.turn_on",
+    "utterances": [
+      "turn on kitchen lights",
+      "kitchen lights on",
+      "enable lights in kitchen"
+    ],
+    "slots": {
+      "area": "kitchen"
+    },
+    "source_token_id": null
+  },
+  {
+    "id": "intent.light_off_kitchen",
+    "action": "light.turn_off",
+    "utterances": [
+      "turn off kitchen lights",
+      "kitchen lights off",
+      "disable lights in kitchen"
+    ],
+    "slots": {
+      "area": "kitchen"
+    },
+    "source_token_id": null
+  },
+  {
+    "id": "intent.lock_front_door",
+    "action": "lock.lock",
+    "utterances": [
+      "lock front door",
+      "secure the main entrance",
+      "close and lock the front door"
+    ],
+    "slots": {
+      "entity_id": "lock.front_door"
+    },
+    "source_token_id": null
+  },
+  {
+    "id": "intent.unlock_front_door",
+    "action": "lock.unlock",
+    "utterances": [
+      "unlock front door",
+      "open the front lock",
+      "release front door lock"
+    ],
+    "slots": {
+      "entity_id": "lock.front_door"
+    },
+    "source_token_id": null
+  },
+  {
+    "id": "intent.temperature_living_room",
+    "action": "sensor.read",
+    "utterances": [
+      "what is living room temperature",
+      "living room temp",
+      "how warm is the living room"
+    ],
+    "slots": {
+      "entity_id": "sensor.living_room_temperature"
+    },
+    "source_token_id": null
+  }
+]
