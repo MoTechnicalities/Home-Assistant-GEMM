@@ -1,66 +1,91 @@
 [
   {
-    "id": "intent.light_on_kitchen",
+    "id": "HassTurnOn.light.kitchen",
     "action": "light.turn_on",
     "utterances": [
       "turn on kitchen lights",
       "kitchen lights on",
-      "enable lights in kitchen"
+      "enable lights in kitchen",
+      "switch on the kitchen light",
+      "lights on in the kitchen"
     ],
     "slots": {
-      "area": "kitchen"
+      "entity_id": "light.kitchen",
+      "area": "kitchen",
+      "name": "kitchen light",
+      "domain": "light"
     },
     "source_token_id": null
   },
   {
-    "id": "intent.light_off_kitchen",
+    "id": "HassTurnOff.light.kitchen",
     "action": "light.turn_off",
     "utterances": [
       "turn off kitchen lights",
       "kitchen lights off",
-      "disable lights in kitchen"
+      "disable lights in kitchen",
+      "switch off the kitchen light",
+      "lights off in the kitchen"
     ],
     "slots": {
-      "area": "kitchen"
+      "entity_id": "light.kitchen",
+      "area": "kitchen",
+      "name": "kitchen light",
+      "domain": "light"
     },
     "source_token_id": null
   },
   {
-    "id": "intent.lock_front_door",
+    "id": "HassTurnOn.lock.front_door",
     "action": "lock.lock",
     "utterances": [
       "lock front door",
       "secure the main entrance",
-      "close and lock the front door"
+      "close and lock the front door",
+      "lock the front door",
+      "make sure the front door is locked"
     ],
     "slots": {
-      "entity_id": "lock.front_door"
+      "entity_id": "lock.front_door",
+      "name": "front door",
+      "domain": "lock"
     },
     "source_token_id": null
   },
   {
-    "id": "intent.unlock_front_door",
+    "id": "HassTurnOff.lock.front_door",
     "action": "lock.unlock",
     "utterances": [
       "unlock front door",
       "open the front lock",
-      "release front door lock"
+      "release front door lock",
+      "unlock the front door",
+      "disarm the front door lock"
     ],
     "slots": {
-      "entity_id": "lock.front_door"
+      "entity_id": "lock.front_door",
+      "name": "front door",
+      "domain": "lock"
     },
     "source_token_id": null
   },
   {
-    "id": "intent.temperature_living_room",
+    "id": "HassGetTemperature.living_room",
     "action": "sensor.read",
     "utterances": [
       "what is living room temperature",
       "living room temp",
-      "how warm is the living room"
+      "how warm is the living room",
+      "temperature in the living room",
+      "what's the temperature in the living room",
+      "how hot is the living room"
     ],
     "slots": {
-      "entity_id": "sensor.living_room_temperature"
+      "entity_id": "sensor.living_room_temperature",
+      "name": "living room temperature",
+      "area": "living room",
+      "domain": "sensor",
+      "device_class": "temperature"
     },
     "source_token_id": null
   }

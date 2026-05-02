@@ -11,6 +11,7 @@ services:
       ABSTAIN_MARGIN: "0.08"
       ABSTAIN_SCORE: "0.25"
       INTENT_PATH: "/app/data/intents.json"
+      STATE_PATH: "/app/data/entities.yaml"
     volumes:
       - ./data:/app/data
       - ../prototypes:/app/prototypes:ro

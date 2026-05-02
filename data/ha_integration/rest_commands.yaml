@@ -1,0 +1,90 @@
+# ── HA-Brain REST Commands ─────────────────────────────────────────────────────
+#
+# Add these to your Home Assistant configuration.yaml under `rest_command:`.
+# Replace HA_BRAIN_HOST with the hostname/IP where HA-Brain is running,
+# e.g.  192.168.1.100  or  ha-brain  (if using Docker on the same host).
+#
+# HA-Brain exposes two compatibility endpoints:
+#
+#   POST /api/intent/handle         — HA-style intent dispatch
+#   POST /api/services/{domain}/{service}  — HA-style direct service call
+#   POST /engine/route-execute      — GEMM-powered free-text routing (internal)
+#
+# Docs:
+#   https://www.home-assistant.io/integrations/rest_command/
+# ─────────────────────────────────────────────────────────────────────────────
+
+rest_command:
+
+  # ── Free-text GEMM routing ─────────────────────────────────────────────────
+  ha_brain_route:
+    url: "http://HA_BRAIN_HOST:8090/engine/route-execute"
+    method: POST
+    headers:
+      Content-Type: application/json
+    payload: >
+      {
+        "query": "{{ query }}",
+        "top_k": 3,
+        "allow_abstain": true
+      }
+    verify_ssl: false
+
+  # ── HA-compatible intent dispatch ──────────────────────────────────────────
+  # Mirrors  POST /api/intent/handle  on a real HA instance.
+  # Accepts a PascalCase intent name + slot data dict.
+  ha_brain_intent_handle:
+    url: "http://HA_BRAIN_HOST:8090/api/intent/handle"
+    method: POST
+    headers:
+      Content-Type: application/json
+    payload: >
+      {
+        "name": "{{ intent_name }}",
+        "data": {{ data | default('{}') }},
+        "language": "{{ language | default('en') }}"
+      }
+    verify_ssl: false
+
+  # ── HA-compatible direct service call ─────────────────────────────────────
+  # Mirrors  POST /api/services/{domain}/{service}.
+  ha_brain_service_call:
+    url: "http://HA_BRAIN_HOST:8090/api/services/{{ domain }}/{{ service }}"
+    method: POST
+    headers:
+      Content-Type: application/json
+    payload: '{"entity_id": "{{ entity_id }}"}'
+    verify_ssl: false
+
+  # ── Convenience shortcuts ──────────────────────────────────────────────────
+  ha_brain_turn_on:
+    url: "http://HA_BRAIN_HOST:8090/api/services/{{ domain | default('homeassistant') }}/turn_on"
+    method: POST
+    headers:
+      Content-Type: application/json
+    payload: '{"entity_id": "{{ entity_id }}"}'
+    verify_ssl: false
+
+  ha_brain_turn_off:
+    url: "http://HA_BRAIN_HOST:8090/api/services/{{ domain | default('homeassistant') }}/turn_off"
+    method: POST
+    headers:
+      Content-Type: application/json
+    payload: '{"entity_id": "{{ entity_id }}"}'
+    verify_ssl: false
+
+  ha_brain_lock:
+    url: "http://HA_BRAIN_HOST:8090/api/services/lock/lock"
+    method: POST
+    headers:
+      Content-Type: application/json
+    payload: '{"entity_id": "{{ entity_id }}"}'
+    verify_ssl: false
+
+  ha_brain_unlock:
+    url: "http://HA_BRAIN_HOST:8090/api/services/lock/unlock"
+    method: POST
+    headers:
+      Content-Type: application/json
+    payload: '{"entity_id": "{{ entity_id }}"}'
+    verify_ssl: false

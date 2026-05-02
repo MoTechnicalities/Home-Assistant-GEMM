@@ -1,0 +1,146 @@
+# ── HA-Brain Automation Examples ──────────────────────────────────────────────
+#
+# Paste these into your Home Assistant automations.yaml  (or import via the UI
+# under Settings → Automations → Import Blueprint).
+#
+# Prerequisites:
+#   1. rest_commands.yaml definitions loaded (see rest_commands.yaml).
+#   2. HA-Brain running and reachable at HA_BRAIN_HOST:8090.
+#
+# These examples show the three integration patterns:
+#
+#   Pattern A  — Direct service call  (fastest, lowest latency)
+#   Pattern B  — HA-style intent dispatch  (intent name + slot data)
+#   Pattern C  — Free-text GEMM routing  (NLU path, most flexible)
+#
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Pattern A: Direct service call via rest_command shortcut ──────────────────
+#
+# Turn off the kitchen light 30 minutes after sunset.
+
+- id: "ha_brain_kitchen_light_sunset"
+  alias: "HA-Brain | Kitchen light off at sunset+30"
+  description: >
+    Uses ha_brain_turn_off (Pattern A — direct service call).
+  trigger:
+    - platform: sun
+      event: sunset
+      offset: "+00:30:00"
+  action:
+    - service: rest_command.ha_brain_turn_off
+      data:
+        entity_id: light.kitchen
+        domain: light
+
+# ── Pattern A: Lock front door at midnight ────────────────────────────────────
+
+- id: "ha_brain_lock_midnight"
+  alias: "HA-Brain | Lock front door at midnight"
+  description: >
+    Uses ha_brain_lock (Pattern A — direct service call).
+  trigger:
+    - platform: time
+      at: "00:00:00"
+  action:
+    - service: rest_command.ha_brain_lock
+      data:
+        entity_id: lock.front_door
+
+# ── Pattern B: HA-style intent dispatch ───────────────────────────────────────
+#
+# Turn on kitchen lights when motion is detected in the kitchen.
+# Uses the /api/intent/handle endpoint with HassTurnOn + slot data.
+
+- id: "ha_brain_intent_kitchen_motion"
+  alias: "HA-Brain | Kitchen light on via intent (Pattern B)"
+  description: >
+    Uses ha_brain_intent_handle — mirrors HA's intent pipeline.
+    Slots passed as 'data' dict use HA's canonical slot names:
+    name, area, domain, device_class.
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.kitchen_motion
+      to: "on"
+  condition:
+    - condition: state
+      entity_id: light.kitchen
+      state: "off"
+  action:
+    - service: rest_command.ha_brain_intent_handle
+      data:
+        intent_name: "HassTurnOn"
+        data: '{"name": "kitchen light", "area": "kitchen", "domain": "light"}'
+        language: "en"
+
+# ── Pattern B: Turn off via intent on motion cleared ──────────────────────────
+
+- id: "ha_brain_intent_kitchen_no_motion"
+  alias: "HA-Brain | Kitchen light off via intent (Pattern B)"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.kitchen_motion
+      to: "off"
+      for:
+        minutes: 5
+  action:
+    - service: rest_command.ha_brain_intent_handle
+      data:
+        intent_name: "HassTurnOff"
+        data: '{"name": "kitchen light", "area": "kitchen", "domain": "light"}'
+
+# ── Pattern C: Free-text GEMM routing via voice assistant ─────────────────────
+#
+# Trigger HA-Brain's GEMM NLU with the transcribed text from a satellite.
+# Useful when wiring a custom STT/TTS pipeline into HA Assist.
+
+- id: "ha_brain_gemm_voice_route"
+  alias: "HA-Brain | Free-text GEMM route via satellite (Pattern C)"
+  description: >
+    Listens for a custom event fired by an Assist satellite STT result,
+    sends the transcribed text to HA-Brain's /engine/route-execute,
+    and acts on the result.  Modify the trigger to match your satellite setup.
+  trigger:
+    - platform: event
+      event_type: ha_brain_voice_command
+      event_data: {}
+  variables:
+    query_text: "{{ trigger.event.data.text }}"
+  action:
+    - service: rest_command.ha_brain_route
+      data:
+        query: "{{ query_text }}"
+      response_variable: route_result
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ route_result['content']['ok'] and route_result['content']['executed'] }}"
+          sequence:
+            - service: notify.persistent_notification
+              data:
+                title: "HA-Brain routed"
+                message: >
+                  Executed: {{ route_result['content']['execution']['action'] }}
+                  on {{ route_result['content']['execution']['entity']['entity_id'] }}
+      default:
+        - service: notify.persistent_notification
+          data:
+            title: "HA-Brain — no match"
+            message: "Could not route: {{ query_text }}"
+
+# ── Pattern B + C: Intent-script bridge ───────────────────────────────────────
+#
+# If you want to use HA's intent_script integration as a bridge,
+# add the following to your configuration.yaml:
+#
+#   intent_script:
+#     HassBrainRoute:
+#       description: "Route free text through HA-Brain GEMM engine"
+#       speech:
+#         text: "Routing your request through HA-Brain."
+#       action:
+#         - service: rest_command.ha_brain_route
+#           data:
+#             query: "{{ request }}"
+#
+# Then trigger it from Assist with:  "brain route {{ your text }}"

@@ -1,0 +1,31 @@
+entities:
+  - entity_id: light.kitchen
+    domain: light
+    state: "off"
+    attributes:
+      friendly_name: Kitchen Light
+      area: kitchen
+      color_mode: brightness
+      supported_color_modes:
+        - brightness
+      supported_features: 8
+      brightness: null
+
+  - entity_id: lock.front_door
+    domain: lock
+    state: locked
+    attributes:
+      friendly_name: Front Door Lock
+      area: entry
+      device_class: door
+      supported_features: 0
+
+  - entity_id: sensor.living_room_temperature
+    domain: sensor
+    state: "72.5"
+    attributes:
+      friendly_name: Living Room Temperature
+      area: living_room
+      device_class: temperature
+      unit_of_measurement: "°F"
+      state_class: measurement

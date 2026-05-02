@@ -1,0 +1,61 @@
+# ── HA-Brain intent_script Bridge ─────────────────────────────────────────────
+#
+# Add this to your Home Assistant configuration.yaml under `intent_script:`.
+#
+# This wires HA's built-in Assist pipeline into HA-Brain's GEMM engine so
+# that sentences spoken to any Assist satellite can be routed through HA-Brain
+# for entity resolution.
+#
+# How it works:
+#   1. HA's DefaultAgent matches "brain route <text>" → HassBrainRoute intent.
+#   2. The intent_script action calls ha_brain_route (rest_command).
+#   3. HA-Brain GEMM resolves the intent + entity and executes the action.
+#   4. The speech template reads the response for TTS feedback.
+#
+# Prerequisites:
+#   - rest_commands.yaml loaded (defines ha_brain_route).
+#   - HA-Brain running at HA_BRAIN_HOST:8090.
+#
+# Conversation trigger phrases (add to custom_sentences/en.yaml):
+#   - "brain route {request}"
+#   - "ask brain to {request}"
+#   - "brain [please] {request}"
+# ─────────────────────────────────────────────────────────────────────────────
+
+intent_script:
+
+  HassBrainRoute:
+    description: "Route a free-text command through HA-Brain's GEMM engine."
+    speech:
+      text: >
+        {% if response is defined and response.content.ok %}
+          {% if response.content.executed %}
+            Done. {{ response.content.execution.action }} executed on
+            {{ response.content.execution.entity.entity_id }}.
+          {% else %}
+            I couldn't match that command. Please try again.
+          {% endif %}
+        {% else %}
+          HA-Brain did not respond.
+        {% endif %}
+    action:
+      - service: rest_command.ha_brain_route
+        data:
+          query: "{{ request }}"
+        response_variable: response
+
+  HassBrainIntentDispatch:
+    description: "Dispatch a named intent directly to HA-Brain."
+    speech:
+      text: >
+        {% if response is defined %}
+          {{ response.content.speech.plain.speech | default('Done.') }}
+        {% else %}
+          No response from HA-Brain.
+        {% endif %}
+    action:
+      - service: rest_command.ha_brain_intent_handle
+        data:
+          intent_name: "{{ intent_name }}"
+          data: "{{ slot_data | default('{}') }}"
+        response_variable: response
